@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+
+source /usr/lib/genfetch/common.sh
+
+color=$(gen_color)
+reset=$'\033[0m'
+bold=$'\033[1m'
+
+OS=$(
+    . /etc/os-release
+    echo "$PRETTY_NAME"
+)
+
+KERNEL=$(uname -r)
+HOST=$(hostname)
+ARCH=$(uname -m)
+SHELL_NAME="${SHELL##*/}"
+UPTIME=$(uptime -p | sed 's/up //')
+
+CPU=$(awk -F: '/model name/ {
+    print $2
+    exit
+}' /proc/cpuinfo | sed 's/^ //')
+
+MEM=$(free -h | awk '/Mem:/ {
+    print $3 " / " $2
+}')
+
+DISK=$(df -h "$HOME" | awk 'NR==2 {
+    print $3 " / " $2
+}')
+
+clear_screen() {
+    printf '\033[2J\033[H'
+}
+
+printf "\n"
+printf "%b%sGENFETCH%b\n" "$bold" "$color" "$reset"
+printf "%b━━━━━━━━━━━━━━━━━━━━━━━━━━━━%b\n" "$color" "$reset"
+
+IMAGE=$(gen_get IMAGE)
+
+if [[ -n "$IMAGE" && -f "$IMAGE" ]]; then
+    if command -v chafa >/dev/null 2>&1; then
+        chafa --size=30x12 "$IMAGE"
+    else
+        echo "Image: $IMAGE (install chafa to display)"
+    fi
+fi
+
+printf "\n"
+printf "%b OS       %b%s\n" "$color" "$reset" "$OS"
+printf "%b Host     %b%s\n" "$color" "$reset" "$HOST"
+printf "%b Kernel   %b%s\n" "$color" "$reset" "$KERNEL"
+printf "%b Arch     %b%s\n" "$color" "$reset" "$ARCH"
+printf "%b Uptime   %b%s\n" "$color" "$reset" "$UPTIME"
+printf "%b Shell    %b%s\n" "$color" "$reset" "$SHELL_NAME"
+printf "%b CPU      %b%s\n" "$color" "$reset" "$CPU"
+printf "%b Memory   %b%s\n" "$color" "$reset" "$MEM"
+printf "%b Disk     %b%s\n" "$color" "$reset" "$DISK"
+
+printf "%b━━━━━━━━━━━━━━━━━━━━━━━━━━━━%b\n\n" "$color" "$reset"
