@@ -1,0 +1,81 @@
+name: GenFetch Update 1 
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Debian Package
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev bash coreutils gawk
+
+      - name: Validate Project
+        run: |
+          test -f DEBIAN/control
+          test -f DEBIAN/postinst
+          test -f usr/bin/genfetch
+          test -f usr/bin/genchange
+          test -f usr/bin/genfont
+          test -f usr/bin/gencolor
+          test -f usr/bin/genreset
+          test -f usr/bin/geninfo
+          test -f usr/lib/genfetch/common.sh
+
+      - name: Set Permissions
+        run: |
+          chmod 755 DEBIAN
+          chmod 644 DEBIAN/control
+          chmod 755 DEBIAN/postinst
+          chmod 755 usr/bin/*
+          chmod 755 usr/lib/genfetch/common.sh
+
+      - name: Validate Shell Scripts
+        run: |
+          bash -n usr/bin/genfetch
+          bash -n usr/bin/genchange
+          bash -n usr/bin/genfont
+          bash -n usr/bin/gencolor
+          bash -n usr/bin/genreset
+          bash -n usr/bin/geninfo
+          bash -n usr/lib/genfetch/common.sh
+          sh -n DEBIAN/postinst
+
+      - name: Build DEB
+        run: |
+          VERSION=$(grep '^Version:' DEBIAN/control | awk '{print $2}')
+          ARCH=$(grep '^Architecture:' DEBIAN/control | awk '{print $2}')
+
+          dpkg-deb --build --root-owner-group . \
+            "genfetch_${VERSION}_${ARCH}.deb"
+
+      - name: Verify DEB
+        run: |
+          dpkg-deb --info genfetch_*.deb
+          dpkg-deb --contents genfetch_*.deb
+
+      - name: Upload DEB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GenFetch-DEB
+          path: genfetch_*.deb
+          if-no-files-found: error
+          retention-days: 30
