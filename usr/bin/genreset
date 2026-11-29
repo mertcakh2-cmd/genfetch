@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+source /usr/lib/genfetch/common.sh
+
+if [[ -f "$GEN_CONFIG" ]]; then
+    rm "$GEN_CONFIG"
+fi
+
+echo "GenFetch settings reset!"
