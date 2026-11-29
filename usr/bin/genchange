@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+
+source /usr/lib/genfetch/common.sh
+
+if [[ $# -ne 1 ]]; then
+    echo "Usage: genchange <image>"
+    exit 1
+fi
+
+IMAGE=$(realpath -e "$1") || {
+    echo "Image not found."
+    exit 1
+}
+
+if [[ ! -f "$IMAGE" ]]; then
+    echo "Not a regular file."
+    exit 1
+fi
+
+gen_set IMAGE "$IMAGE"
+
+echo "GenFetch image updated!"
+echo "$IMAGE"
