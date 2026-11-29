@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+
+source /usr/lib/genfetch/common.sh
+
+if [[ $# -ne 1 ]]; then
+    echo "Usage: gencolor <color>"
+    exit 1
+fi
+
+COLOR="${1#\#}"
+
+case "${COLOR,,}" in
+    red) COLOR="FF5555" ;;
+    green) COLOR="50FA7B" ;;
+    blue) COLOR="6272FF" ;;
+    purple) COLOR="BD93F9" ;;
+    cyan) COLOR="8BE9FD" ;;
+    yellow) COLOR="F1FA8C" ;;
+    orange) COLOR="FFB86C" ;;
+    white) COLOR="FFFFFF" ;;
+    black) COLOR="000000" ;;
+esac
+
+if [[ ! "$COLOR" =~ ^[[:xdigit:]]{6}$ ]]; then
+    echo "Invalid color."
+    exit 1
+fi
+
+gen_set COLOR "${COLOR^^}"
+
+echo "GenFetch color changed to #${COLOR^^}"
