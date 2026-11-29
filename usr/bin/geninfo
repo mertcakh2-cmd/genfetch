@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+
+echo "GenFetch"
+echo "-------------------------"
+echo "Version: 1.0.0"
+echo "Commands:"
+echo "  genfetch              Show system information"
+echo "  genchange <image>     Change image"
+echo "  genfont <font.ttf>    Install custom font"
+echo "  gencolor <color>      Change accent color"
+echo "  genreset              Reset settings"
+echo "  geninfo               Show this information"
+echo
