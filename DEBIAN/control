@@ -1,0 +1,10 @@
+Package: genfetch
+Version: 1.0.0
+Section: utils
+Priority: optional
+Architecture: all
+Maintainer: GenFetch
+Depends: bash, coreutils, gawk
+Recommends: chafa, fontconfig
+Description: Customizable Linux system information tool
+ GenFetch is a customizable neofetch-style system information tool.
