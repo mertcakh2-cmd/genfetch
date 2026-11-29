@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+
+source /usr/lib/genfetch/common.sh
+
+if [[ $# -ne 1 ]]; then
+    echo "Usage: genfont <font.ttf>"
+    exit 1
+fi
+
+FONT=$(realpath -e "$1") || exit 1
+
+case "${FONT,,}" in
+    *.ttf|*.otf) ;;
+    *)
+        echo "Only TTF and OTF fonts are supported."
+        exit 1
+        ;;
+esac
+
+FONT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/GenFetch"
+
+mkdir -p "$FONT_DIR"
+
+cp "$FONT" "$FONT_DIR/"
+
+gen_set FONT "$FONT_DIR/$(basename "$FONT")"
+
+if command -v fc-cache >/dev/null 2>&1; then
+    fc-cache -f "$FONT_DIR"
+fi
+
+echo "Font installed successfully!"
+echo "Select it in your terminal settings."
